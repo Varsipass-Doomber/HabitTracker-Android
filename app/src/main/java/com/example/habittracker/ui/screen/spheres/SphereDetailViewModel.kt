@@ -18,7 +18,6 @@ class SphereDetailViewModel(
     private val sphereId: Long
 ) : ViewModel() {
 
-    // Вместо flow { emit(...) } напишите:
     val sphere: StateFlow<SphereEntity?> = sphereRepository.getSphereById(sphereId)
         .stateIn(
             scope = viewModelScope,
@@ -27,7 +26,11 @@ class SphereDetailViewModel(
         )
 
     val tasks: StateFlow<List<TaskEntity>> = taskRepository.getTasksBySphere(sphereId)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            emptyList()
+        )
 
     companion object {
         fun provideFactory(

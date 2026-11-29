@@ -23,11 +23,11 @@ import com.example.habittracker.ui.theme.AppShapes
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TasksScreen(
-    viewmodel: TasksViewModel,
+    viewModel: TasksViewModel,
     onNavigateAdd: () -> Unit,
     onTaskClick: (Long) -> Unit
 ) {
-    val uiState by viewmodel.uiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -98,39 +98,6 @@ fun TasksScreen(
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun TaskCard(
-    title: String, sphere: String, xp: Int, // TODO: Replace fake parameters
-    onCardClick: () -> Unit,
-    onDoneClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        onClick = onCardClick
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(text = title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                Text(text = sphere, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text(text = "+$xp XP", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            IconButton(
-                onClick = onDoneClick,
-                shape = AppShapes.medium
-            ) {
-                Icon(Icons.Default.Check, contentDescription = "Выполнить задачу")
             }
         }
     }

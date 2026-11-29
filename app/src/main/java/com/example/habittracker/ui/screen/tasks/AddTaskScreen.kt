@@ -5,6 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -13,19 +14,25 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.habittracker.R
+import com.example.habittracker.domain.model.SphereEntity
 import com.example.habittracker.domain.model.TaskEntity
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTaskScreen(
+    viewModel: AddTaskViewModel,
     onNavigateBack: () -> Unit
 ) {
+    val spheres by viewModel.spheres.collectAsStateWithLifecycle()
+
+    var selectedSphere: SphereEntity? by remember { mutableStateOf(null) }
+
     var title by remember { mutableStateOf("") }
     var importance by remember { mutableFloatStateOf(3f) }
     var difficulty by remember { mutableFloatStateOf(3f) }
     var repeatType by remember { mutableStateOf(TaskEntity.REPEAT_NONE) }
-    var selectedSphere by remember { mutableStateOf("") } // TODO: Replace with actual object
 
     Scaffold(
         topBar = {
@@ -56,7 +63,7 @@ fun AddTaskScreen(
             )
 
             SphereDropdown(
-                 spheres = listOf("Телосложение", "Учеба", "Готовка"),
+                 spheres = spheres,
                  selectedSphere = selectedSphere,
                  onSphereSelected = { selectedSphere = it }
              )
@@ -132,10 +139,22 @@ fun AddTaskScreen(
             }
 
             Button(
-                onClick = { /* TODO: Implement saving */ },
+                onClick = {
+                    if (title.isNotBlank()) {
+                        viewModel.saveTask(
+                            title = title,
+                            sphereId = selectedSphere?.id,
+                            importance = importance.toInt(),
+                            difficulty = difficulty.toInt(),
+                            repeatType = repeatType
+                        )
+                        onNavigateBack()
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 24.dp)
+                    .padding(top = 24.dp),
+                enabled = title.isNotBlank()
             ) {
                 Text(stringResource(R.string.SaveTask_Text))
             }
@@ -146,8 +165,9 @@ fun AddTaskScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SphereDropdown(
-    spheres: List<String>, selectedSphere: String, // TODO: Replace fake parameters
-    onSphereSelected: (String) -> Unit // TODO: Replace with actual object
+    spheres: List<SphereEntity>,
+    selectedSphere: SphereEntity?,
+    onSphereSelected: (SphereEntity?) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -155,28 +175,47 @@ fun SphereDropdown(
         expanded = expanded,
         onExpandedChange = { expanded = it },
     ) {
-        OutlinedTextField(
-            value = selectedSphere,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text("Сфера") },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier
-                .menuAnchor()
-                .fillMaxWidth()
-        )
-        ExposedDropdownMenu(
+        ExposedDropdownMenuBox(
             expanded = expanded,
-            onDismissRequest = { expanded = false },
+            onExpandedChange = { expanded = it },
         ) {
-            spheres.forEach { sphere ->
-                DropdownMenuItem(
-                    text = { Text(sphere) },
-                    onClick = {
-                        onSphereSelected(sphere)
-                        expanded = false
+            OutlinedTextField(
+                value = selectedSphere?.name ?: "",
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Сфера") },
+                trailingIcon = {
+                    if (selectedSphere != null) {
+                        IconButton(onClick = {
+                            onSphereSelected(null)
+                            expanded = false
+                        }) {
+                            Icon(
+                                imageVector = Icons.Default.Clear,
+                                contentDescription = "Сбросить сферу"
+                            )
+                        }
+                    } else {
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                     }
-                )
+                },
+                modifier = Modifier
+                    .menuAnchor()
+                    .fillMaxWidth()
+            )
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+            ) {
+                spheres.forEach { sphere ->
+                    DropdownMenuItem(
+                        text = { Text(sphere.name) },
+                        onClick = {
+                            onSphereSelected(sphere)
+                            expanded = false
+                        }
+                    )
+                }
             }
         }
     }

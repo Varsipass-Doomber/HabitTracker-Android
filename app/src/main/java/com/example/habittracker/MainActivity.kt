@@ -41,7 +41,9 @@ import com.example.habittracker.ui.screen.spheres.SphereDetailViewModel
 import com.example.habittracker.ui.screen.spheres.SpheresScreen
 import com.example.habittracker.ui.screen.spheres.SpheresViewModel
 import com.example.habittracker.ui.screen.tasks.AddTaskScreen
+import com.example.habittracker.ui.screen.tasks.AddTaskViewModel
 import com.example.habittracker.ui.screen.tasks.TasksScreen
+import com.example.habittracker.ui.screen.tasks.TasksViewModel
 import com.example.habittracker.ui.theme.HabitTrackerTheme
 
 class MainActivity : ComponentActivity() {
@@ -125,14 +127,28 @@ fun AppNavigation() {
         ) {
 //            Tasks
             composable(Screen.TaskScreen.route) {
+                val tasksViewModel: TasksViewModel = viewModel(
+                    factory = TasksViewModel.provideFactory(
+                        taskRepository = app.container.taskRepository,
+                        sphereRepository = app.container.sphereRepository
+                    )
+                )
                 TasksScreen(
-                    onNavigateAdd = {
-                        navController.navigate(Screen.AddTaskScreen.route)
-                    }
+                    viewModel = tasksViewModel,
+                    onNavigateAdd = { navController.navigate(Screen.AddTaskScreen.route) },
+                    onTaskClick = { /* TODO: Переход на редактирование */ }
                 )
             }
             composable(Screen.AddTaskScreen.route) {
+                val addTaskViewModel: AddTaskViewModel = viewModel(
+                    factory = AddTaskViewModel.provideFactory(
+                        taskRepository = app.container.taskRepository,
+                        sphereRepository = app.container.sphereRepository
+                    )
+                )
+
                 AddTaskScreen(
+                    viewModel = addTaskViewModel,
                     onNavigateBack = {
                         navController.navigate(Screen.TaskScreen.route)
                     }
