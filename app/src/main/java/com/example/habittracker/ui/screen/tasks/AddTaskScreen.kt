@@ -206,6 +206,7 @@ fun SphereDropdown(
             ExposedDropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
+                containerColor = MaterialTheme.colorScheme.surface
             ) {
                 spheres.forEach { sphere ->
                     DropdownMenuItem(
