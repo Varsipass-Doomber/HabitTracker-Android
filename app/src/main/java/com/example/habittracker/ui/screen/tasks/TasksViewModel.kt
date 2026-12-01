@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.TemporalQueries.zoneId
 import java.util.Calendar
 
 data class TaskWithSphere(
@@ -21,6 +24,7 @@ data class TaskWithSphere(
 data class TasksUiState(
     val overdue: List<TaskWithSphere> = emptyList(),
     val today: List<TaskWithSphere> = emptyList(),
+    val tomorrow: List<TaskWithSphere> = emptyList(),
     val soon: List<TaskWithSphere> = emptyList()
 )
 
@@ -38,39 +42,49 @@ class TasksViewModel(
             TaskWithSphere(task, spheres.find { it.id == task.sphereId })
         }
 
+//        Time basics
+        val zoneId: ZoneId = ZoneId.systemDefault()
+        val todayDate: LocalDate = LocalDate.now(zoneId)
+
 //        Time in millis
-        val startOfToday = getStartOfDay()
-        val startOfTomorrow = startOfToday + 24 * 60 * 60 * 1000
+        val startOfToday: Long = todayDate
+            .atStartOfDay(zoneId)
+            .toInstant()
+            .toEpochMilli()
+
+        val startOfTomorrow: Long = todayDate.plusDays(1)
+            .atStartOfDay(zoneId)
+            .toInstant()
+            .toEpochMilli()
+
+
+        val startOfDayAfter: Long = todayDate
+            .plusDays(2)
+            .atStartOfDay(zoneId)
+            .toInstant()
+            .toEpochMilli()
 
         val overdue = mutableListOf<TaskWithSphere>()
         val today = mutableListOf<TaskWithSphere>()
+        val tomorrow = mutableListOf<TaskWithSphere>()
         val soon = mutableListOf<TaskWithSphere>()
 
-        tasksWithSpheres.forEach { tws ->
-            val deadline = tws.task.deadline
-            when {
-                deadline != null && deadline < startOfToday -> overdue.add(tws)
-                deadline != null && deadline in startOfToday until startOfTomorrow -> today.add(tws)
-                deadline != null -> soon.add(tws)
-                else -> today.add(tws)
-            }
+    tasksWithSpheres.forEach { tws ->
+        val deadline = tws.task.deadline
+        when {
+            deadline != null && deadline < startOfToday -> overdue.add(tws)
+            deadline != null && deadline in startOfToday until startOfTomorrow -> today.add(tws)
+            deadline != null && deadline in startOfTomorrow until startOfDayAfter -> tomorrow.add(tws)
+            deadline != null -> soon.add(tws)
+            else -> today.add(tws)
         }
-
-        TasksUiState(overdue, today, soon)
+    }
+        TasksUiState(overdue, today, tomorrow, soon)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = TasksUiState()
     )
-
-    private fun getStartOfDay(): Long {
-        return Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
-    }
 
     companion object {
         fun provideFactory(

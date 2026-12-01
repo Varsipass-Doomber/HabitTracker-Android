@@ -13,7 +13,9 @@
     <string name="TasksScreen_Header">Задачи</string>
     <string name="TaskDangerSection_Header">Требует внимания</string>
     <string name="TasksTodaySection_Header">Сегодня</string>
+    <string name="TasksTomorrowSection_Header">Завтра</string>
     <string name="UpcomingTasksSection_Header">Скоро</string>
+    <string name="NoActiveTasks_Text">Нет активных задач</string>
 
 <!--    CalendarScreen String Resources-->
     <string name="CalendarScreen_Header">Календарь</string>
