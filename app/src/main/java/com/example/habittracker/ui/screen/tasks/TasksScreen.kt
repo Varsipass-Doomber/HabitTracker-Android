@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,6 +20,11 @@ import androidx.core.graphics.toColorInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.habittracker.R
 import com.example.habittracker.ui.theme.AppShapes
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import androidx.compose.ui.platform.LocalLocale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,10 +75,23 @@ fun TasksScreen(
                     TaskCard(
                         data = tws,
                         onCardClick = { onTaskClick(tws.task.id) },
-                        onDoneClick = { /* Implement completing */ }
+                        onDoneClick = { /* TODO: Implement completing */ }
                     )
                 }
             }
+
+//            Tomorrow tasks section
+            if (uiState.tomorrow.isNotEmpty()) {
+                item { SectionHeader(stringResource(R.string.TasksTomorrowSection_Header)) }
+                items(uiState.tomorrow, key = { it.task.id }) { tws ->
+                    TaskCard(
+                        data = tws,
+                        onCardClick = { onTaskClick(tws.task.id) },
+                        onDoneClick = { /* TODO: Implement completing */ }
+                    )
+                }
+            }
+
 
 //            Near future tasks section
             if (uiState.soon.isNotEmpty()) {
@@ -86,14 +105,21 @@ fun TasksScreen(
                 }
             }
 
-            if (uiState.overdue.isEmpty() && uiState.today.isEmpty() && uiState.soon.isEmpty()) {
+            if (
+                uiState.overdue.isEmpty() &&
+                uiState.today.isEmpty() &&
+                uiState.tomorrow.isEmpty() &&
+                uiState.soon.isEmpty()
+            ) {
                 item {
                     Box(
-                        modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 32.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            "Нет активных задач",
+                            stringResource(R.string.NoActiveTasks_Text),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -120,6 +146,19 @@ fun TaskCard(
 ) {
     val sphereColor = Color((data.sphere?.colorHex ?: "#7B5A43").toColorInt())
 
+    val locale = LocalLocale.current.platformLocale
+    val formatter = remember(locale) {
+        DateTimeFormatter.ofPattern("dd.MM", locale)
+    }
+
+    val dateText = remember(data.task.deadline, formatter) {
+        data.task.deadline?.let { millis ->
+            Instant.ofEpochMilli(millis)
+                .atZone(ZoneId.systemDefault())
+                .format(formatter)
+        }
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -138,15 +177,41 @@ fun TaskCard(
             Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = data.task.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                Text(text = data.sphere?.name ?: "Без сферы", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = data.task.title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium
+                    )
+                    if (dateText != null) {
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        Text(text = dateText, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                if (data.sphere?.name != null) {
+                    Text(
+                        text = data.sphere.name,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
-            Text(
-                text = "+${data.task.importance * data.task.difficulty} XP",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
+            if (data.task.targetQuantity > 1) {
+                Text(
+                    text = "${data.task.currentProgress}/${data.task.targetQuantity}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+            } else {
+                Text(
+                    text = "+${data.task.importance * data.task.difficulty} XP",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
 
             IconButton(onClick = onDoneClick) {
                 Icon(Icons.Default.Check, contentDescription = "Выполнить задачу")

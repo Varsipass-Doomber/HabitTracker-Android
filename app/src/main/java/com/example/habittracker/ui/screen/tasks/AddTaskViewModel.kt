@@ -25,7 +25,8 @@ class AddTaskViewModel(
 
     fun saveTask(
         title: String, sphereId: Long?, importance: Int,
-        difficulty: Int, repeatType: String, deadline: Long? = null
+        difficulty: Int, repeatType: String, deadline: Long? = null,
+        targetQuantity: Int, repeatDays: String?
     ) {
         if (title.isBlank()) return
         viewModelScope.launch {
@@ -35,7 +36,9 @@ class AddTaskViewModel(
                 importance = importance,
                 difficulty = difficulty,
                 repeatType = repeatType,
-                deadline = deadline
+                deadline = deadline,
+                targetQuantity = targetQuantity,
+                repeatDays = repeatDays
             )
             taskRepository.addTask(task)
         }

@@ -13,7 +13,9 @@
     <string name="TasksScreen_Header">Задачи</string>
     <string name="TaskDangerSection_Header">Требует внимания</string>
     <string name="TasksTodaySection_Header">Сегодня</string>
+    <string name="TasksTomorrowSection_Header">Завтра</string>
     <string name="UpcomingTasksSection_Header">Скоро</string>
+    <string name="NoActiveTasks_Text">Нет активных задач</string>
 
 <!--    CalendarScreen String Resources-->
     <string name="CalendarScreen_Header">Календарь</string>
@@ -40,6 +42,12 @@
     <string name="DifficultyParameter_Header">Сложность:</string>
     <string name="RepeatParameter_Header">Повторять задачу?</string>
     <string name="SaveTask_Text">Сохранить</string>
+    <string name="RepeatTaskEveryday_Text">Каждый день</string>
+    <string name="RepeatTaskByDay_Text">По дням недели</string>
+    <string name="SelectTaskDeadline_Text">Выбрать дедлайн (необязательно)</string>
+    <string name="DatePickerCancel_Text">Отмена</string>
+    <string name="DatePickerConfirm_Text">ОК</string>
+    <string name="TaskTimesPerDay_Header">Сколько раз в день? (цель)</string>
 
 <!--    AddSphereScreen String Resources-->
     <string name="AddSphereScreenTitle">Новая сфера</string>
