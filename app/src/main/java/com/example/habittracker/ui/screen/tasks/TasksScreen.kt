@@ -105,7 +105,12 @@ fun TasksScreen(
                 }
             }
 
-            if (uiState.overdue.isEmpty() && uiState.today.isEmpty() && uiState.soon.isEmpty()) {
+            if (
+                uiState.overdue.isEmpty() &&
+                uiState.today.isEmpty() &&
+                uiState.tomorrow.isEmpty() &&
+                uiState.soon.isEmpty()
+            ) {
                 item {
                     Box(
                         modifier = Modifier
