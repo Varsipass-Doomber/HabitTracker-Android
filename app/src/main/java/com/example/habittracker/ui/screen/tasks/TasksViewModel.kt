@@ -3,6 +3,7 @@ package com.example.habittracker.ui.screen.tasks
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.habittracker.domain.manager.TaskCompletionManager
 import com.example.habittracker.domain.model.SphereEntity
 import com.example.habittracker.domain.model.TaskEntity
 import com.example.habittracker.domain.repository.SphereRepository
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalQueries.zoneId
@@ -31,7 +33,8 @@ data class TasksUiState(
 
 class TasksViewModel(
     taskRepository: TaskRepository,
-    sphereRepository: SphereRepository
+    sphereRepository: SphereRepository,
+    private val taskCompletionManager: TaskCompletionManager
 ): ViewModel() {
 //    Creating combined flow to map spheres and tasks with each other
     val uiState: StateFlow<TasksUiState> = combine(
@@ -86,14 +89,21 @@ class TasksViewModel(
         initialValue = TasksUiState()
     )
 
+    fun completeTask(task: TaskEntity) {
+        viewModelScope.launch {
+            taskCompletionManager.completeTask(task)
+        }
+    }
+
     companion object {
         fun provideFactory(
             taskRepository: TaskRepository,
-            sphereRepository: SphereRepository
+            sphereRepository: SphereRepository,
+            taskCompletionManager: TaskCompletionManager
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return TasksViewModel(taskRepository, sphereRepository) as T
+                return TasksViewModel(taskRepository, sphereRepository, taskCompletionManager) as T
             }
         }
     }

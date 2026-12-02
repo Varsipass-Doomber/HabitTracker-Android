@@ -22,7 +22,7 @@ data class EventEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
 
     @ColumnInfo(name = COL_TASK_ID) val taskId: Long,
-    @ColumnInfo(name = COL_SPHERE_ID) val sphereId: Long,
+    @ColumnInfo(name = COL_SPHERE_ID) val sphereId: Long?,
     @ColumnInfo(name = COL_TIMESTAMP) val timestamp: Long = System.currentTimeMillis(),
 
     @ColumnInfo(name = "xp_earned") val xpEarned: Int

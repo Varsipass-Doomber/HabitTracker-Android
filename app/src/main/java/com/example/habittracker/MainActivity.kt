@@ -130,7 +130,8 @@ fun AppNavigation() {
                 val tasksViewModel: TasksViewModel = viewModel(
                     factory = TasksViewModel.provideFactory(
                         taskRepository = app.container.taskRepository,
-                        sphereRepository = app.container.sphereRepository
+                        sphereRepository = app.container.sphereRepository,
+                        taskCompletionManager = app.container.taskCompletionManager
                     )
                 )
                 TasksScreen(

@@ -30,8 +30,13 @@ interface SphereDao {
     fun getSphereById(sphereId: Long): Flow<SphereEntity?>
 
     @Query(
-        "SELECT SUM(current_exp) " +
-        "FROM ${SphereEntity.TABLE_NAME}"
+        "SELECT SUM(current_exp) FROM ${SphereEntity.TABLE_NAME}"
     )
     fun getTotalXp(): Flow<Int?>
+
+    @Query(
+        "SELECT * FROM ${SphereEntity.TABLE_NAME} " +
+        "WHERE id = :sphereId"
+    )
+    suspend fun getSphereByIdSuspend(sphereId: Long): SphereEntity?
 }

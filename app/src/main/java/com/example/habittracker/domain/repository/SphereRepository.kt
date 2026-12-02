@@ -8,10 +8,14 @@ interface SphereRepository {
     fun getAllSpheres(): Flow<List<SphereEntity>>
     suspend fun addSphere(sphere: SphereEntity): Long
     fun getSphereById(sphereId: Long): Flow<SphereEntity?>
+    suspend fun getSphereByIdSuspend(sphereId: Long): SphereEntity?
+    suspend fun updateSphere(sphere: SphereEntity)
 }
 
 class SphereRepositoryImpl(private val sphereDao: SphereDao) : SphereRepository {
     override fun getAllSpheres() = sphereDao.getAllSpheres()
     override suspend fun addSphere(sphere: SphereEntity) = sphereDao.insertSphere(sphere)
     override fun getSphereById(sphereId: Long) = sphereDao.getSphereById(sphereId)
+    override suspend fun getSphereByIdSuspend(sphereId: Long): SphereEntity? = sphereDao.getSphereByIdSuspend(sphereId)
+    override suspend fun updateSphere(sphere: SphereEntity) = sphereDao.updateSphere(sphere)
 }
