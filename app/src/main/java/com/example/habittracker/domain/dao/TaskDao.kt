@@ -31,7 +31,7 @@ interface TaskDao {
 //    Must reset progress of repeating tasks at the start of the day
     @Query(
         "UPDATE ${TaskEntity.TABLE_NAME} " +
-        "SET current_progress = 0 " +
+        "SET current_progress = 0, status = '${TaskEntity.STATUS_ACTIVE}' " +
         "WHERE repeat_type != '${TaskEntity.REPEAT_NONE}'"
     )
     suspend fun resetDailyProgress()

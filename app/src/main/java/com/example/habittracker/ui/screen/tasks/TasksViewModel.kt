@@ -3,14 +3,20 @@ package com.example.habittracker.ui.screen.tasks
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.habittracker.domain.manager.LevelUpEvent
+import com.example.habittracker.domain.manager.TaskCompletionManager
 import com.example.habittracker.domain.model.SphereEntity
 import com.example.habittracker.domain.model.TaskEntity
 import com.example.habittracker.domain.repository.SphereRepository
 import com.example.habittracker.domain.repository.TaskRepository
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalQueries.zoneId
@@ -31,7 +37,8 @@ data class TasksUiState(
 
 class TasksViewModel(
     taskRepository: TaskRepository,
-    sphereRepository: SphereRepository
+    sphereRepository: SphereRepository,
+    private val taskCompletionManager: TaskCompletionManager
 ): ViewModel() {
 //    Creating combined flow to map spheres and tasks with each other
     val uiState: StateFlow<TasksUiState> = combine(
@@ -79,21 +86,34 @@ class TasksViewModel(
             else -> today.add(tws)
         }
     }
-        TasksUiState(overdue, today, tomorrow, soon)
+    TasksUiState(overdue, today, tomorrow, soon)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = TasksUiState()
     )
 
+    private val _levelUpEvent = MutableSharedFlow<LevelUpEvent>()
+    val levelUpEvent: SharedFlow<LevelUpEvent> = _levelUpEvent.asSharedFlow()
+
+    fun completeTask(task: TaskEntity) {
+        viewModelScope.launch {
+            val event = taskCompletionManager.completeTask(task)
+            if (event != null) {
+                _levelUpEvent.emit(event)
+            }
+        }
+    }
+
     companion object {
         fun provideFactory(
             taskRepository: TaskRepository,
-            sphereRepository: SphereRepository
+            sphereRepository: SphereRepository,
+            taskCompletionManager: TaskCompletionManager
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return TasksViewModel(taskRepository, sphereRepository) as T
+                return TasksViewModel(taskRepository, sphereRepository, taskCompletionManager) as T
             }
         }
     }

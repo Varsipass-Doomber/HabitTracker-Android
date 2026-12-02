@@ -8,8 +8,11 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,6 +28,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import androidx.compose.ui.platform.LocalLocale
+import com.example.habittracker.domain.manager.LevelUpEvent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,6 +38,17 @@ fun TasksScreen(
     onTaskClick: (Long) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    var showDialog by remember { mutableStateOf(false) }
+    var eventData by remember { mutableStateOf<LevelUpEvent?>(null) }
+
+    LaunchedEffect(Unit) {
+        viewModel.levelUpEvent.collect { event ->
+            eventData = event
+            showDialog = true
+        }
+    }
+
 
     Scaffold(
         topBar = {
@@ -49,6 +64,28 @@ fun TasksScreen(
             )
         }
     ) { paddingValues ->
+
+        eventData?.let { event ->
+            AlertDialog(
+                onDismissRequest = { eventData = null },
+                title = { Text(stringResource(R.string.LevelUpAlert_Header)) },
+                text = {
+                    Text(
+                        stringResource(
+                            R.string.LevelUpAlertMessage_Text,
+                            event.sphereName,
+                            event.newLevel
+                        )
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { eventData = null }) {
+                        Text(stringResource(R.string.LevelUpAlertButton_Text))
+                    }
+                }
+            )
+        }
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -63,7 +100,7 @@ fun TasksScreen(
                     TaskCard(
                         data = tws,
                         onCardClick = { onTaskClick(tws.task.id) },
-                        onDoneClick = { /* TODO: Implement completing */ }
+                        onDoneClick = { viewModel.completeTask(tws.task) }
                     )
                 }
             }
@@ -75,7 +112,7 @@ fun TasksScreen(
                     TaskCard(
                         data = tws,
                         onCardClick = { onTaskClick(tws.task.id) },
-                        onDoneClick = { /* TODO: Implement completing */ }
+                        onDoneClick = { viewModel.completeTask(tws.task) }
                     )
                 }
             }
@@ -87,7 +124,7 @@ fun TasksScreen(
                     TaskCard(
                         data = tws,
                         onCardClick = { onTaskClick(tws.task.id) },
-                        onDoneClick = { /* TODO: Implement completing */ }
+                        onDoneClick = { viewModel.completeTask(tws.task) }
                     )
                 }
             }
@@ -100,7 +137,7 @@ fun TasksScreen(
                     TaskCard(
                         data = tws,
                         onCardClick = { onTaskClick(tws.task.id) },
-                        onDoneClick = { /* TODO: Implement completing */ }
+                        onDoneClick = { viewModel.completeTask(tws.task) }
                     )
                 }
             }
@@ -213,7 +250,9 @@ fun TaskCard(
                 )
             }
 
-            IconButton(onClick = onDoneClick) {
+            IconButton(
+                onClick = onDoneClick
+            ) {
                 Icon(Icons.Default.Check, contentDescription = "Выполнить задачу")
             }
         }

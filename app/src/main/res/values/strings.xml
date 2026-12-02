@@ -2,6 +2,7 @@
     <string name="app_name">HabitTracker</string>
 <!--    Utility String Resources-->
     <string name="Placeholder_Text" translatable="false">PLACEHOLDER</string>
+    <string name="Error_Text" translatable="false">ERROR</string>
 
 <!--    Navigation String Resources-->
     <string name="TasksNavigation_Title">Задачи</string>
@@ -16,6 +17,9 @@
     <string name="TasksTomorrowSection_Header">Завтра</string>
     <string name="UpcomingTasksSection_Header">Скоро</string>
     <string name="NoActiveTasks_Text">Нет активных задач</string>
+    <string name="LevelUpAlert_Header">Новый уровень!</string>
+    <string name="LevelUpAlertMessage_Text">Сфера «%1$s» достигла уровня %2$d!</string>
+    <string name="LevelUpAlertButton_Text">Продолжить!</string>
 
 <!--    CalendarScreen String Resources-->
     <string name="CalendarScreen_Header">Календарь</string>
@@ -57,6 +61,7 @@
     <string name="XPCountStat_Text">Всего XP</string>
     <string name="StreakStat_Text">Серия</string>
     <string name="ActiveDaysStat_Text">Активных дней</string>
+
 
 
 
