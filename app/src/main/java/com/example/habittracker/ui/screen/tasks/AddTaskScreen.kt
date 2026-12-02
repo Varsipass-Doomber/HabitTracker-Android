@@ -302,57 +302,52 @@ fun SphereDropdown(
         expanded = expanded,
         onExpandedChange = { expanded = it },
     ) {
-        ExposedDropdownMenuBox(
-            expanded = expanded,
-            onExpandedChange = { expanded = it },
-        ) {
-            OutlinedTextField(
-                value = selectedSphere?.name ?: "",
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Сфера") },
-                trailingIcon = {
-                    if (selectedSphere != null) {
-                        IconButton(onClick = {
-                            onSphereSelected(null)
-                            expanded = false
-                        }) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = "Сбросить сферу"
-                            )
-                        }
-                    } else {
-                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+        OutlinedTextField(
+            value = selectedSphere?.name ?: "",
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Сфера") },
+            trailingIcon = {
+                if (selectedSphere != null) {
+                    IconButton(onClick = {
+                        onSphereSelected(null)
+                        expanded = false
+                    }) {
+                        Icon(
+                            imageVector = Icons.Default.Clear,
+                            contentDescription = "Сбросить сферу"
+                        )
                     }
-                },
-                modifier = Modifier
-                    .menuAnchor()
-                    .fillMaxWidth()
-            )
-            ExposedDropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-                containerColor = MaterialTheme.colorScheme.surface
-            ) {
-                spheres.forEach { sphere ->
-                    DropdownMenuItem(
-                        text = { Text(sphere.name) },
-                        onClick = {
-                            onSphereSelected(sphere)
-                            expanded = false
-                        },
-                        colors = MenuItemColors(
-                            textColor = MaterialTheme.colorScheme.onSurface,
-                            leadingIconColor = MaterialTheme.colorScheme.onSurface,
-                            trailingIconColor = MaterialTheme.colorScheme.onSurface,
-                            disabledTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            disabledLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                        leadingIcon = { Icon(imageVector = Icons.Default.Circle, tint = Color(sphere.colorHex.toColorInt()), contentDescription = null) }
-                    )
+                } else {
+                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                 }
+            },
+            modifier = Modifier
+                .menuAnchor()
+                .fillMaxWidth()
+        )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            spheres.forEach { sphere ->
+                DropdownMenuItem(
+                    text = { Text(sphere.name) },
+                    onClick = {
+                        onSphereSelected(sphere)
+                        expanded = false
+                    },
+                    colors = MenuItemColors(
+                        textColor = MaterialTheme.colorScheme.onSurface,
+                        leadingIconColor = MaterialTheme.colorScheme.onSurface,
+                        trailingIconColor = MaterialTheme.colorScheme.onSurface,
+                        disabledTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        disabledLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    leadingIcon = { Icon(imageVector = Icons.Default.Circle, tint = Color(sphere.colorHex.toColorInt()), contentDescription = null) }
+                )
             }
         }
     }
