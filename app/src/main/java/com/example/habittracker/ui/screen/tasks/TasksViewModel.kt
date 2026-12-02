@@ -3,13 +3,17 @@ package com.example.habittracker.ui.screen.tasks
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.habittracker.domain.manager.LevelUpEvent
 import com.example.habittracker.domain.manager.TaskCompletionManager
 import com.example.habittracker.domain.model.SphereEntity
 import com.example.habittracker.domain.model.TaskEntity
 import com.example.habittracker.domain.repository.SphereRepository
 import com.example.habittracker.domain.repository.TaskRepository
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -82,16 +86,22 @@ class TasksViewModel(
             else -> today.add(tws)
         }
     }
-        TasksUiState(overdue, today, tomorrow, soon)
+    TasksUiState(overdue, today, tomorrow, soon)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = TasksUiState()
     )
 
+    private val _levelUpEvent = MutableSharedFlow<LevelUpEvent>()
+    val levelUpEvent: SharedFlow<LevelUpEvent> = _levelUpEvent.asSharedFlow()
+
     fun completeTask(task: TaskEntity) {
         viewModelScope.launch {
-            taskCompletionManager.completeTask(task)
+            val event = taskCompletionManager.completeTask(task)
+            if (event != null) {
+                _levelUpEvent.emit(event)
+            }
         }
     }
 

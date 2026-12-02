@@ -7,17 +7,24 @@ import com.example.habittracker.domain.repository.SphereRepository
 import com.example.habittracker.domain.repository.TaskRepository
 import kotlin.math.pow
 
+data class LevelUpEvent(
+    val sphereName: String,
+    val newLevel: Int
+)
+
 class TaskCompletionManager(
     private val taskRepository: TaskRepository,
     private val sphereRepository: SphereRepository,
     private val eventRepository: EventRepository
 ) {
-    suspend fun completeTask(task: TaskEntity) {
+    suspend fun completeTask(task: TaskEntity): LevelUpEvent? {
+        if (task.status == TaskEntity.STATUS_COMPLETED) return null
+
         if (task.targetQuantity > 1) {
             val newProgress = task.currentProgress + 1
             if (newProgress < task.targetQuantity) {
                 taskRepository.updateTask(task.copy(currentProgress = newProgress))
-                return
+                return null
             }
         }
 
@@ -31,11 +38,7 @@ class TaskCompletionManager(
             )
         )
 
-        if (task.repeatType == TaskEntity.REPEAT_NONE) {
-            taskRepository.updateTask(task.copy(status = TaskEntity.STATUS_COMPLETED))
-        } else {
-            taskRepository.updateTask(task.copy(currentProgress = 0))
-        }
+        taskRepository.updateTask(task.copy(status = TaskEntity.STATUS_COMPLETED))
 
         if (task.sphereId != null) {
             val sphere = sphereRepository.getSphereByIdSuspend(task.sphereId)
@@ -43,12 +46,18 @@ class TaskCompletionManager(
                 val newTotalXp = sphere.currentXp + earnedXp
                 val (newLevel, remainingXp) = calculateLevel(sphere.level, newTotalXp)
 
+                val levelUpEvent = if (newLevel > sphere.level) {
+                    LevelUpEvent(sphereName = sphere.name, newLevel = newLevel)
+                } else null
+
                 sphereRepository.updateSphere(
                     sphere.copy(level = newLevel, currentXp = remainingXp
                     )
                 )
+                return levelUpEvent
             }
         }
+        return null
     }
 
     private fun calculateLevel(currentLevel: Int, totalXp: Int): Pair<Int, Int> {

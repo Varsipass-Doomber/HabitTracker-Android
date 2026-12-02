@@ -9,6 +9,9 @@ import com.example.habittracker.domain.repository.SphereRepository
 import com.example.habittracker.domain.repository.SphereRepositoryImpl
 import com.example.habittracker.domain.repository.TaskRepository
 import com.example.habittracker.domain.repository.TaskRepositoryImpl
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class AppContainer(context: Context) {
     private val database = AppDatabase.getDatabase(context)
@@ -23,4 +26,10 @@ class AppContainer(context: Context) {
         sphereRepository = sphereRepository,
         eventRepository = eventRepository
     )
+
+    init {
+        CoroutineScope(Dispatchers.IO).launch {
+            database.taskDao().resetDailyProgress()
+        }
+    }
 }
