@@ -5,6 +5,7 @@ import com.example.habittracker.domain.model.TaskEntity
 import com.example.habittracker.domain.repository.EventRepository
 import com.example.habittracker.domain.repository.SphereRepository
 import com.example.habittracker.domain.repository.TaskRepository
+import com.example.habittracker.domain.utils.XpCalculator
 import kotlin.math.pow
 
 data class LevelUpEvent(
@@ -28,7 +29,7 @@ class TaskCompletionManager(
             }
         }
 
-        val earnedXp = task.importance * task.difficulty
+        val earnedXp = XpCalculator.calculateTaskXp(task.difficulty, task.importance)
 
         eventRepository.logEvent(
             EventEntity(
@@ -44,7 +45,7 @@ class TaskCompletionManager(
             val sphere = sphereRepository.getSphereByIdSuspend(task.sphereId)
             if (sphere != null) {
                 val newTotalXp = sphere.currentXp + earnedXp
-                val (newLevel, remainingXp) = calculateLevel(sphere.level, newTotalXp)
+                val (newLevel, remainingXp) = XpCalculator.calculateNewLevel(sphere.level, newTotalXp)
 
                 val levelUpEvent = if (newLevel > sphere.level) {
                     LevelUpEvent(sphereName = sphere.name, newLevel = newLevel)
@@ -58,18 +59,5 @@ class TaskCompletionManager(
             }
         }
         return null
-    }
-
-    private fun calculateLevel(currentLevel: Int, totalXp: Int): Pair<Int, Int> {
-        var level = currentLevel
-        var xp = totalXp
-        var requiredXp = (100 * level.toDouble().pow(1.2)).toInt()
-
-        while (xp >= requiredXp) {
-            xp -= requiredXp
-            level++
-            requiredXp = (100 * level.toDouble().pow(1.2)).toInt()
-        }
-        return Pair(level, xp)
     }
 }
