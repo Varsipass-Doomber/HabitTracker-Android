@@ -322,7 +322,7 @@ fun SphereDropdown(
                 }
             },
             modifier = Modifier
-                .menuAnchor()
+                .menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryEditable)
                 .fillMaxWidth()
         )
         ExposedDropdownMenu(
