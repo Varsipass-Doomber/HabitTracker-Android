@@ -1,6 +1,7 @@
 package com.example.habittracker.domain.dao
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
@@ -27,6 +28,9 @@ interface TaskDao {
         "WHERE id = :taskId"
     )
     suspend fun getTaskById(taskId: Long): TaskEntity?
+
+    @Delete
+    suspend fun deleteTask(task: TaskEntity)
 
 //    Must reset progress of repeating tasks at the start of the day
     @Query(

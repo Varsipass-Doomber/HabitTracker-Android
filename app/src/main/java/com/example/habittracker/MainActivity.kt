@@ -136,15 +136,24 @@ fun AppNavigation() {
                 )
                 TasksScreen(
                     viewModel = tasksViewModel,
-                    onNavigateAdd = { navController.navigate(Screen.AddTaskScreen.route) },
-                    onTaskClick = { /* TODO: Переход на редактирование */ }
+                    onNavigateAdd = { navController.navigate(Screen.AddTaskScreen.createRoute()) },
+                    onTaskClick = { navController.navigate(Screen.AddTaskScreen.createRoute(it)) }
                 )
             }
-            composable(Screen.AddTaskScreen.route) {
+
+//            Add/Edit TaskScreen
+            composable(
+                route = Screen.AddTaskScreen.route,
+                arguments = listOf(navArgument("taskId") { type = NavType.LongType; defaultValue = -1L })
+            ) { backStackEntry ->
+                val taskIdArg = backStackEntry.arguments?.getLong("taskId")
+                val taskId = if (taskIdArg == -1L) null else taskIdArg
+
                 val addTaskViewModel: AddTaskViewModel = viewModel(
                     factory = AddTaskViewModel.provideFactory(
                         taskRepository = app.container.taskRepository,
-                        sphereRepository = app.container.sphereRepository
+                        sphereRepository = app.container.sphereRepository,
+                        taskId
                     )
                 )
 

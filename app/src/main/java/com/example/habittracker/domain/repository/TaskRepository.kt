@@ -9,6 +9,8 @@ interface TaskRepository {
     suspend fun addTask(task: TaskEntity): Long
     suspend fun updateTask(task: TaskEntity)
     fun getTasksBySphere(sphereId: Long) : Flow<List<TaskEntity>>
+    suspend fun getTaskById(taskId: Long): TaskEntity?
+    suspend fun deleteTask(task: TaskEntity)
 }
 
 class TaskRepositoryImpl(private val taskDao: TaskDao) : TaskRepository {
@@ -16,4 +18,6 @@ class TaskRepositoryImpl(private val taskDao: TaskDao) : TaskRepository {
     override suspend fun addTask(task: TaskEntity) = taskDao.insertTask(task)
     override suspend fun updateTask(task: TaskEntity) = taskDao.updateTask(task)
     override fun getTasksBySphere(sphereId: Long) = taskDao.getTasksBySphere(sphereId)
+    override suspend fun getTaskById(taskId: Long): TaskEntity? = taskDao.getTaskById(taskId)
+    override suspend fun deleteTask(task: TaskEntity) = taskDao.deleteTask(task)
 }

@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -41,30 +42,48 @@ fun AddTaskScreen(
     viewModel: AddTaskViewModel,
     onNavigateBack: () -> Unit
 ) {
+    val editTask = viewModel.editTask
+
+    // Load params if editing
+    var title by remember(editTask) { mutableStateOf(editTask?.title ?: "") }
+    var importance by remember(editTask) { mutableFloatStateOf(editTask?.importance?.toFloat() ?: 3f) }
+    var difficulty by remember(editTask) { mutableFloatStateOf(editTask?.difficulty?.toFloat() ?: 3f) }
+    var repeatType by remember(editTask) { mutableStateOf(editTask?.repeatType ?: TaskEntity.REPEAT_NONE) }
+    var deadline by remember(editTask) { mutableStateOf(editTask?.deadline) }
+    var targetQuantity by remember(editTask) { mutableStateOf((editTask?.targetQuantity ?: 1).toString()) }
+
     val spheres by viewModel.spheres.collectAsStateWithLifecycle()
-
-    var selectedSphere: SphereEntity? by remember { mutableStateOf(null) }
-
-    var title by remember { mutableStateOf("") }
-    var importance by remember { mutableFloatStateOf(3f) }
-    var difficulty by remember { mutableFloatStateOf(3f) }
-    var repeatType by remember { mutableStateOf(TaskEntity.REPEAT_NONE) }
-    var deadline by remember { mutableStateOf<Long?>(null) }
 
     var showDatePicker by remember { mutableStateOf(false) }
 
-    var targetQuantity by remember { mutableStateOf("1") }
-
+//    TODO: Recover selected Sphere and selected days of the week
+    var selectedSphere: SphereEntity? by remember { mutableStateOf(null) }
     var selectedDays by remember { mutableStateOf(setOf<Int>()) }
     val daysOfWeek = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.AddTaskScreen_Header)) },
+                title = {
+                    if (editTask == null) {
+                        Text(stringResource(R.string.AddTaskScreen_Header))
+                    } else {
+                        Text(stringResource(R.string.EditTaskScreen_Header))
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Назад")
+                    }
+                },
+                actions = {
+                    if (editTask != null) {
+                        IconButton(onClick = {
+                            viewModel.deleteTask()
+                            onNavigateBack()
+                        }) {
+                            Icon(Icons.Default.Delete, contentDescription = "Удалить", tint = MaterialTheme.colorScheme.primary)
+                        }
                     }
                 }
             )
@@ -92,7 +111,8 @@ fun AddTaskScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding(),
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp),
                 enabled = title.isNotBlank()
             ) {
                 Text(stringResource(R.string.SaveTask_Text))

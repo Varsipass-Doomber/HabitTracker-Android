@@ -68,6 +68,7 @@
 <!--    SpheresDetailScreen String Resources-->
     <string name="TasksAtSphere_Header">Задачи в этой сфере:</string>
     <string name="NoTasksAtSphere_Text">Нет активных задач для этой сферы.</string>
+    <string name="EditTaskScreen_Header">Редактирование задачи</string>
 
 
 </resources>
