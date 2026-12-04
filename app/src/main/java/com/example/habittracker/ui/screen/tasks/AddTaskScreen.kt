@@ -92,7 +92,6 @@ fun AddTaskScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
                     .navigationBarsPadding(),
                 enabled = title.isNotBlank()
             ) {
@@ -323,7 +322,7 @@ fun SphereDropdown(
                 }
             },
             modifier = Modifier
-                .menuAnchor()
+                .menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryEditable)
                 .fillMaxWidth()
         )
         ExposedDropdownMenu(
