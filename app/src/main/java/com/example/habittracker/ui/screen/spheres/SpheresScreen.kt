@@ -13,12 +13,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.habittracker.R
 import com.example.habittracker.domain.model.SphereEntity
 import androidx.core.graphics.toColorInt
+import com.example.habittracker.domain.utils.XpCalculator
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,6 +89,9 @@ fun SphereCard(
 ) {
     val barColor = Color(sphere.colorHex.toColorInt())
 
+    val requiredXp = XpCalculator.getXpForNextLevel(sphere.level)
+    val progress = (sphere.currentXp.toFloat() / requiredXp).coerceIn(0f, 1f)
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -111,16 +116,24 @@ fun SphereCard(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = stringResource(R.string.SphereLevel_Text) +  "${sphere.level}",
+                    text = stringResource(R.string.SphereLevel_Text) +  " ${sphere.level}",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "${sphere.currentXp}/${XpCalculator.getXpForNextLevel(sphere.level)} Xp",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.End,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(5.dp))
 
             LinearProgressIndicator(
-                progress = { 0.5f }, // TODO: Implement real percent calc
+                progress = { progress },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp),
@@ -139,7 +152,8 @@ fun UserStats() {
             .padding(top = 8.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
