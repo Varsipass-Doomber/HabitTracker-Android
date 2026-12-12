@@ -51,5 +51,6 @@ data class TaskEntity(
         const val REPEAT_WEEKLY = "WEEKLY"
         const val STATUS_ACTIVE = "ACTIVE"
         const val STATUS_COMPLETED = "COMPLETED"
+        const val STATUS_DELETED = "DELETED"
     }
 }

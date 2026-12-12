@@ -46,4 +46,11 @@ interface TaskDao {
             "AND status = '${TaskEntity.STATUS_ACTIVE}'"
     )
     fun getTasksBySphere(sphereId: Long): Flow<List<TaskEntity>>
+
+    @Query(
+        "UPDATE ${TaskEntity.TABLE_NAME} " +
+        "SET status = '${TaskEntity.STATUS_DELETED}' " +
+        "WHERE id = :taskId"
+    )
+    suspend fun softDeleteTask(taskId: Long)
 }

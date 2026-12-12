@@ -11,6 +11,7 @@ interface TaskRepository {
     fun getTasksBySphere(sphereId: Long) : Flow<List<TaskEntity>>
     suspend fun getTaskById(taskId: Long): TaskEntity?
     suspend fun deleteTask(task: TaskEntity)
+    suspend fun softDeleteTask(taskId: Long)
 }
 
 class TaskRepositoryImpl(private val taskDao: TaskDao) : TaskRepository {
@@ -20,4 +21,5 @@ class TaskRepositoryImpl(private val taskDao: TaskDao) : TaskRepository {
     override fun getTasksBySphere(sphereId: Long) = taskDao.getTasksBySphere(sphereId)
     override suspend fun getTaskById(taskId: Long): TaskEntity? = taskDao.getTaskById(taskId)
     override suspend fun deleteTask(task: TaskEntity) = taskDao.deleteTask(task)
+    override suspend fun softDeleteTask(taskId: Long) = taskDao.softDeleteTask(taskId)
 }

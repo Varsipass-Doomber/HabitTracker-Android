@@ -1,5 +1,6 @@
 package com.example.habittracker.ui.screen.tasks
 
+import android.app.DatePickerDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
@@ -42,30 +43,32 @@ fun AddTaskScreen(
     viewModel: AddTaskViewModel,
     onNavigateBack: () -> Unit
 ) {
-    val editTask = viewModel.editTask
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Load params if editing
-    var title by remember(editTask) { mutableStateOf(editTask?.title ?: "") }
-    var importance by remember(editTask) { mutableFloatStateOf(editTask?.importance?.toFloat() ?: 3f) }
-    var difficulty by remember(editTask) { mutableFloatStateOf(editTask?.difficulty?.toFloat() ?: 3f) }
-    var repeatType by remember(editTask) { mutableStateOf(editTask?.repeatType ?: TaskEntity.REPEAT_NONE) }
-    var deadline by remember(editTask) { mutableStateOf(editTask?.deadline) }
-    var targetQuantity by remember(editTask) { mutableStateOf((editTask?.targetQuantity ?: 1).toString()) }
-
-    val spheres by viewModel.spheres.collectAsStateWithLifecycle()
-
-    var showDatePicker by remember { mutableStateOf(false) }
+    var title by remember(uiState) { mutableStateOf(uiState.title) }
+    var importance by remember(uiState) { mutableFloatStateOf(uiState.importance.toFloat()) }
+    var difficulty by remember(uiState) { mutableFloatStateOf(uiState.difficulty.toFloat()) }
+    var repeatType by remember(uiState) { mutableStateOf(uiState.repeatType) }
+    var deadline by remember(uiState) { mutableStateOf(uiState.deadline) }
+    var targetQuantity by remember(uiState) { mutableIntStateOf(uiState.targetQuantity) }
+    var selectedSphere by remember(uiState) { mutableStateOf(uiState.sphere) }
+    var selectedDays by remember(uiState) { mutableStateOf(uiState.repeatDays) }
 
 //    TODO: Recover selected Sphere and selected days of the week
-    var selectedSphere: SphereEntity? by remember { mutableStateOf(null) }
-    var selectedDays by remember { mutableStateOf(setOf<Int>()) }
+    var showDatePicker by remember { mutableStateOf(false) }
     val daysOfWeek = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
+
+    if (uiState.isLoading) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        return
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    if (editTask == null) {
+                    if (!uiState.isEditing) {
                         Text(stringResource(R.string.AddTaskScreen_Header))
                     } else {
                         Text(stringResource(R.string.EditTaskScreen_Header))
@@ -77,7 +80,7 @@ fun AddTaskScreen(
                     }
                 },
                 actions = {
-                    if (editTask != null) {
+                    if (uiState.isEditing) {
                         IconButton(onClick = {
                             viewModel.deleteTask()
                             onNavigateBack()
@@ -98,12 +101,12 @@ fun AddTaskScreen(
 
                         viewModel.saveTask(
                             title = title.trim(),
-                            sphereId = selectedSphere?.id,
+                              sphereId = selectedSphere?.id,
                             importance = importance.toInt(),
                             difficulty = difficulty.toInt(),
                             repeatType = repeatType,
                             deadline = deadline,
-                            targetQuantity = targetQuantity.toIntOrNull() ?: 1,
+                            targetQuantity = targetQuantity,
                             repeatDays =  repeatDaysString
                         )
                         onNavigateBack()
@@ -111,7 +114,6 @@ fun AddTaskScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
                     .padding(horizontal = 16.dp),
                 enabled = title.isNotBlank()
             ) {
@@ -135,7 +137,7 @@ fun AddTaskScreen(
             )
 
             SphereDropdown(
-                 spheres = spheres,
+                 spheres = uiState.allSpheres,
                  selectedSphere = selectedSphere,
                  onSphereSelected = { selectedSphere = it }
             )
@@ -184,8 +186,8 @@ fun AddTaskScreen(
                     ) {
                         Text(stringResource(R.string.TaskTimesPerDay_Header), style = MaterialTheme.typography.titleSmall)
                         NumberCounter(
-                            value = targetQuantity.toInt(),
-                            onValueChange = { targetQuantity = it.toString() }
+                            value = targetQuantity,
+                            onValueChange = { targetQuantity = it }
                         )
                     }
                 }
@@ -288,8 +290,13 @@ fun AddTaskScreen(
             }
 
             if (showDatePicker) {
+                val datePickerColors = DatePickerDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
+
                 val datePickerState = rememberDatePickerState(initialSelectedDateMillis = deadline)
                 DatePickerDialog(
+                    colors = datePickerColors,
                     onDismissRequest = { showDatePicker = false },
                     confirmButton = {
                         TextButton(onClick = {
@@ -301,7 +308,10 @@ fun AddTaskScreen(
                         TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.DatePickerCancel_Text)) }
                     }
                 ) {
-                    DatePicker(state = datePickerState)
+                    DatePicker(
+                        state = datePickerState,
+                        colors = datePickerColors
+                    )
                 }
             }
         }
