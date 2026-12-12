@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -18,29 +19,44 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.habittracker.R
 import androidx.core.graphics.toColorInt
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddSphereScreen(
+    viewModel: AddSphereViewModel,
     onNavigateBack: () -> Unit,
-    onSave: (String, String) -> Unit
+    onDeleted: () -> Unit
 ) {
-    val colors = listOf("#7B5A43", "#4A6741", "#8B5A2B", "#5B4B8A", "#8B3A3A", "#4A6B8A")
-    var selectedColor by remember { mutableStateOf(colors.first()) }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    var name by remember { mutableStateOf("") }
+    val colors = listOf("#7B5A43", "#4A6741", "#8B5A2B", "#5B4B8A", "#8B3A3A", "#4A6B8A")
+
+    var name by remember(uiState) { mutableStateOf(uiState.name) }
+    var selectedColor by remember(uiState) { mutableStateOf(uiState.colorHex) }
+
     var isError by remember { mutableStateOf(false) }
     var isSaving by remember { mutableStateOf(false) }
 
-
+    if (uiState.isLoading) { CircularProgressIndicator(); return }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.AddSphereScreenTitle)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Назад")
+                title = { Text(if (uiState.isEditing) "Редактировать сферу" else "Новая сфера") },
+                navigationIcon = { /* Back */ },
+                actions = {
+                    if (uiState.isEditing) {
+                        IconButton(onClick = {
+                            viewModel.deleteSphere()
+                            onDeleted()
+                        }) {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = "Удалить",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
             )
@@ -92,7 +108,7 @@ fun AddSphereScreen(
                 onClick = {
                     if (name.length in 4..<30 && !isSaving) {
                         isSaving = true
-                        onSave(name, selectedColor)
+                        viewModel.saveSphere(name, selectedColor)
                         onNavigateBack()
                     } else {
                         isError = true

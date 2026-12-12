@@ -36,6 +36,7 @@ import com.example.habittracker.ui.navigation.Screen
 import com.example.habittracker.ui.screen.calendar.CalendarScreen
 import com.example.habittracker.ui.screen.settings.SettingsScreen
 import com.example.habittracker.ui.screen.spheres.AddSphereScreen
+import com.example.habittracker.ui.screen.spheres.AddSphereViewModel
 import com.example.habittracker.ui.screen.spheres.SphereDetailScreen
 import com.example.habittracker.ui.screen.spheres.SphereDetailViewModel
 import com.example.habittracker.ui.screen.spheres.SpheresScreen
@@ -160,7 +161,7 @@ fun AppNavigation() {
                 AddTaskScreen(
                     viewModel = addTaskViewModel,
                     onNavigateBack = {
-                        navController.navigate(Screen.TaskScreen.route)
+                        navController.popBackStack()
                     }
                 )
             }
@@ -181,13 +182,27 @@ fun AppNavigation() {
                     }
                 )
             }
-            composable(Screen.AddSphereScreen.route) {
-                val spheresViewModel: SpheresViewModel = viewModel(
-                    factory = SpheresViewModel.provideFactory(app.container.sphereRepository)
+
+//            Add/Edit sphere
+            composable(
+                route = Screen.AddSphereScreen.route,
+                arguments = listOf(navArgument("sphereId") { type = NavType.LongType; defaultValue = -1L })
+            ) { backStackEntry ->
+                val sphereIdArg = backStackEntry.arguments?.getLong("sphereId")
+                val sphereId = if (sphereIdArg == -1L) null else sphereIdArg
+
+                val addSphereViewModel: AddSphereViewModel = viewModel(
+                    factory = AddSphereViewModel.provideFactory(
+                        sphereRepository = app.container.sphereRepository,
+                        sphereId = sphereId
+                    )
                 )
                 AddSphereScreen(
+                    viewModel = addSphereViewModel,
                     onNavigateBack = { navController.popBackStack() },
-                    onSave = { name, selectedColor -> spheresViewModel.addSphere(name, selectedColor) }
+                    onDeleted = {
+                        navController.popBackStack(Screen.SpheresScreen.route, inclusive = false)
+                    }
                 )
             }
 
@@ -208,7 +223,9 @@ fun AppNavigation() {
                 SphereDetailScreen(
                     viewModel = sphereDetailViewModel,
                     onNavigateBack = { navController.popBackStack() },
-                    onEditClick = { /* TODO: Add transition to sphere editing */ }
+                    onEditClick = {
+                        navController.navigate(Screen.AddSphereScreen.createRoute(sphereId))
+                    }
                 )
             }
 

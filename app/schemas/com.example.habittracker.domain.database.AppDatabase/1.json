@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "d05eaedb97dba4cb6835b4daff559a08",
+    "identityHash": "be43488ba2c4e6852cdca025c2b0ab5b",
     "entities": [
       {
         "tableName": "spheres",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `level` INTEGER NOT NULL, `colorHex` TEXT NOT NULL, `current_exp` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `level` INTEGER NOT NULL, `color_hex` TEXT NOT NULL, `current_exp` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -28,7 +28,7 @@
           },
           {
             "fieldPath": "colorHex",
-            "columnName": "colorHex",
+            "columnName": "color_hex",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -224,7 +224,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd05eaedb97dba4cb6835b4daff559a08')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'be43488ba2c4e6852cdca025c2b0ab5b')"
     ]
   }
 }

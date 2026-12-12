@@ -10,8 +10,8 @@ data class SphereEntity(
 
     val name: String,
     val level: Int = 1,
-    val colorHex: String = "#7B5A43",
 
+    @ColumnInfo(name = "color_hex") val colorHex: String = "#7B5A43",
     @ColumnInfo(name = "current_exp") val currentXp: Int = 0
 ) {
     companion object {

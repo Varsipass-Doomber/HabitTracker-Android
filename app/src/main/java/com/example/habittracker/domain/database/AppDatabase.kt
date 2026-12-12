@@ -18,7 +18,7 @@ import com.example.habittracker.domain.model.TaskEntity
         TaskEntity::class,
         EventEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class AppDatabase: RoomDatabase() {

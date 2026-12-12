@@ -1,6 +1,7 @@
 package com.example.habittracker.domain.dao
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
@@ -23,6 +24,9 @@ interface SphereDao {
     @Update
     suspend fun updateSphere(sphere: SphereEntity)
 
+    @Delete
+    suspend fun deleteSphere(sphere: SphereEntity)
+
     @Query(
         "SELECT * FROM ${SphereEntity.TABLE_NAME} " +
         "WHERE id = :sphereId"
@@ -39,4 +43,8 @@ interface SphereDao {
         "WHERE id = :sphereId"
     )
     suspend fun getSphereByIdSuspend(sphereId: Long): SphereEntity?
+
+//    Unnecessary (?)
+    @Query("UPDATE ${TaskEntity.TABLE_NAME} SET sphere_id = NULL WHERE sphere_id = :sphereId")
+    suspend fun detachTasksFromSphere(sphereId: Long)
 }
