@@ -70,5 +70,9 @@
     <string name="NoTasksAtSphere_Text">Нет активных задач для этой сферы.</string>
     <string name="EditTaskScreen_Header">Редактирование задачи</string>
 
+<!--    CalendarScreen String Resources-->
+    <string name="NoSphereAtTask_Text">Без сферы</string>
+    <string name="CompletedTask_Text">Выполнено</string>
+
 
 </resources>

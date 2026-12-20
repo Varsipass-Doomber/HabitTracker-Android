@@ -34,6 +34,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.habittracker.ui.navigation.Screen
 import com.example.habittracker.ui.screen.calendar.CalendarScreen
+import com.example.habittracker.ui.screen.calendar.CalendarViewModel
 import com.example.habittracker.ui.screen.settings.SettingsScreen
 import com.example.habittracker.ui.screen.spheres.AddSphereScreen
 import com.example.habittracker.ui.screen.spheres.AddSphereViewModel
@@ -167,7 +168,15 @@ fun AppNavigation() {
             }
 
 //            Calendar
-            composable(Screen.CalendarScreen.route) { CalendarScreen() }
+            composable(Screen.CalendarScreen.route) {
+                val calendarViewModel: CalendarViewModel = viewModel(
+                    factory = CalendarViewModel.provideFactory(
+                        taskRepository = app.container.taskRepository,
+                        sphereRepository = app.container.sphereRepository
+                    )
+                )
+                CalendarScreen(viewModel = calendarViewModel)
+            }
 
 //            Spheres
             composable(Screen.SpheresScreen.route) {
