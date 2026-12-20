@@ -19,7 +19,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.temporal.TemporalQueries.zoneId
 import java.util.Calendar
 
 data class TaskWithSphere(
@@ -42,7 +41,7 @@ class TasksViewModel(
 ): ViewModel() {
 //    Creating combined flow to map spheres and tasks with each other
     val uiState: StateFlow<TasksUiState> = combine(
-        taskRepository.getActiveTasks(),
+        taskRepository.getAllNotDeletedTasks(),
         sphereRepository.getAllSpheres()
     ) { tasks, spheres ->
         val tasksWithSpheres = tasks.map { task ->
@@ -59,7 +58,8 @@ class TasksViewModel(
             .toInstant()
             .toEpochMilli()
 
-        val startOfTomorrow: Long = todayDate.plusDays(1)
+        val startOfTomorrow: Long = todayDate
+            .plusDays(1)
             .atStartOfDay(zoneId)
             .toInstant()
             .toEpochMilli()
@@ -71,21 +71,37 @@ class TasksViewModel(
             .toInstant()
             .toEpochMilli()
 
+        val overWeek: Long = todayDate
+            .plusDays(7)
+            .atStartOfDay(zoneId)
+            .toInstant()
+            .toEpochMilli()
+
         val overdue = mutableListOf<TaskWithSphere>()
         val today = mutableListOf<TaskWithSphere>()
         val tomorrow = mutableListOf<TaskWithSphere>()
         val soon = mutableListOf<TaskWithSphere>()
 
-    tasksWithSpheres.forEach { tws ->
-        val deadline = tws.task.deadline
-        when {
-            deadline != null && deadline < startOfToday -> overdue.add(tws)
-            deadline != null && deadline in startOfToday until startOfTomorrow -> today.add(tws)
-            deadline != null && deadline in startOfTomorrow until startOfDayAfter -> tomorrow.add(tws)
-            deadline != null -> soon.add(tws)
-            else -> today.add(tws)
+        val todayDow = getDayOfWeek(startOfToday)
+
+        tasksWithSpheres.forEach { tws ->
+            val task = tws.task
+            val isHabit = task.repeatType != TaskEntity.REPEAT_NONE
+
+            if (isHabit) {
+                if (isHabitActiveOnDay(task, todayDow) && task.status == TaskEntity.STATUS_ACTIVE) today.add(tws)
+            } else {
+                if (task.status == TaskEntity.STATUS_COMPLETED) return@forEach
+                val deadline = task.deadline
+                when {
+                    deadline != null && deadline < startOfToday -> overdue.add(tws)
+                    deadline != null && deadline in startOfToday until startOfTomorrow -> today.add(tws)
+                    deadline != null && deadline in startOfTomorrow until startOfDayAfter -> tomorrow.add(tws)
+                    deadline != null && deadline in startOfDayAfter until overWeek -> soon.add(tws)
+                    deadline == null -> today.add(tws)
+                }
+            }
         }
-    }
     TasksUiState(overdue, today, tomorrow, soon)
     }.stateIn(
         scope = viewModelScope,
@@ -95,6 +111,18 @@ class TasksViewModel(
 
     private val _levelUpEvent = MutableSharedFlow<LevelUpEvent>()
     val levelUpEvent: SharedFlow<LevelUpEvent> = _levelUpEvent.asSharedFlow()
+
+    private fun isHabitActiveOnDay(task: TaskEntity, dayOfWeek: Int): Boolean = when (task.repeatType) {
+        TaskEntity.REPEAT_DAILY -> true
+        TaskEntity.REPEAT_WEEKLY -> task.repeatDays
+            ?.split(",")?.mapNotNull { it.toIntOrNull() }?.contains(dayOfWeek) == true
+        else -> false
+    }
+
+    private fun getDayOfWeek(timestamp: Long): Int {
+        val cal = Calendar.getInstance().apply { timeInMillis = timestamp }
+        return ((cal.get(Calendar.DAY_OF_WEEK) + 5) % 7) + 1
+    }
 
     fun completeTask(task: TaskEntity) {
         viewModelScope.launch {

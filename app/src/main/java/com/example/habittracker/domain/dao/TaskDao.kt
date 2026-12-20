@@ -12,10 +12,10 @@ import kotlinx.coroutines.flow.Flow
 interface TaskDao {
     @Query(
         "SELECT * FROM ${TaskEntity.TABLE_NAME} " +
-        "WHERE status = '${TaskEntity.STATUS_ACTIVE}' " +
+        "WHERE status != '${TaskEntity.STATUS_DELETED}' " +
         "ORDER BY deadline ASC"
     )
-    fun getActiveTasks(): Flow<List<TaskEntity>>
+    fun getAllNotDeletedTasks(): Flow<List<TaskEntity>>
 
     @Insert
     suspend fun insertTask(task: TaskEntity): Long
@@ -36,7 +36,8 @@ interface TaskDao {
     @Query(
         "UPDATE ${TaskEntity.TABLE_NAME} " +
         "SET current_progress = 0, status = '${TaskEntity.STATUS_ACTIVE}' " +
-        "WHERE repeat_type != '${TaskEntity.REPEAT_NONE}'"
+        "WHERE repeat_type != '${TaskEntity.REPEAT_NONE}' " +
+        "AND status != '${TaskEntity.STATUS_DELETED}'"
     )
     suspend fun resetDailyProgress()
 

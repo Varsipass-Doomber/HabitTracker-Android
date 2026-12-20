@@ -101,13 +101,13 @@ fun AddTaskScreen(
 
                         viewModel.saveTask(
                             title = title.trim(),
-                              sphereId = selectedSphere?.id,
+                            sphereId = selectedSphere?.id,
                             importance = importance.toInt(),
                             difficulty = difficulty.toInt(),
                             repeatType = repeatType,
-                            deadline = deadline,
+                            deadline = if (repeatType == TaskEntity.REPEAT_NONE) deadline else null,
                             targetQuantity = targetQuantity,
-                            repeatDays =  repeatDaysString
+                            repeatDays = repeatDaysString
                         )
                         onNavigateBack()
                     }
@@ -115,7 +115,8 @@ fun AddTaskScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                enabled = title.isNotBlank()
+                enabled = title.isNotBlank() &&
+                        (repeatType != TaskEntity.REPEAT_WEEKLY || selectedDays.isNotEmpty())
             ) {
                 Text(stringResource(R.string.SaveTask_Text))
             }
@@ -277,16 +278,18 @@ fun AddTaskScreen(
                 }
             }
 
-            OutlinedButton(
-                onClick = { showDatePicker = true },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    if (deadline != null) SimpleDateFormat("dd.MM.yyyy", LocalLocale.current.platformLocale).format(Date(deadline!!))
-                    else stringResource(R.string.SelectTaskDeadline_Text)
-                )
+            if (repeatType == TaskEntity.REPEAT_NONE) {
+                OutlinedButton(
+                    onClick = { showDatePicker = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        if (deadline != null) SimpleDateFormat("dd.MM.yyyy", LocalLocale.current.platformLocale).format(Date(deadline!!))
+                        else stringResource(R.string.SelectTaskDeadline_Text)
+                    )
+                }
             }
 
             if (showDatePicker) {
