@@ -2,7 +2,7 @@ package com.example.habittracker.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// --- СВЕТЛАЯ ТЕМА ---
+// --- Light Theme ---
 val LightPrimary = Color(0xFF7B5A43)      // Основной акцент
 val LightOnPrimary = Color(0xFFFFFFFF)    // Белый текст на кнопках
 val LightBackground = Color(0xFFF9F6F0)   // Тёплый бумажный (фон экрана)
@@ -14,7 +14,7 @@ val LightOnSurfaceVariant = Color(0xFF4D4139) // Текст на панелях
 val LightTertiary = Color(0xFFA07A63) // Третичный акцент
 
 
-// --- ТЁМНАЯ ТЕМА ---
+// --- Dark Theme ---
 val DarkPrimary = Color(0xFFD4B08C)       // Основной акцент
 val DarkOnPrimary = Color(0xFF3E2723)     // Тёмно-коричневый текст на кнопках
 val DarkBackground = Color(0xFF1A1512)    // Очень тёмный эспрессо (фон экрана)

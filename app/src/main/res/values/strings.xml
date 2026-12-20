@@ -1,7 +1,11 @@
 <resources>
     <string name="app_name">HabitTracker</string>
 <!--    Utility String Resources-->
-    <string name="Placeholder_Text">PLACEHOLDER</string>
+    <string name="Placeholder_Text" translatable="false">PLACEHOLDER</string>
+    <string name="Error_Text" translatable="false">ERROR</string>
+
+<!--    General String Resources-->
+    <string name="Loading_Text">Загрузка…</string>
 
 <!--    Navigation String Resources-->
     <string name="TasksNavigation_Title">Задачи</string>
@@ -13,7 +17,12 @@
     <string name="TasksScreen_Header">Задачи</string>
     <string name="TaskDangerSection_Header">Требует внимания</string>
     <string name="TasksTodaySection_Header">Сегодня</string>
+    <string name="TasksTomorrowSection_Header">Завтра</string>
     <string name="UpcomingTasksSection_Header">Скоро</string>
+    <string name="NoActiveTasks_Text">Нет активных задач</string>
+    <string name="LevelUpAlert_Header">Новый уровень!</string>
+    <string name="LevelUpAlertMessage_Text">Сфера «%1$s» достигла уровня %2$d!</string>
+    <string name="LevelUpAlertButton_Text">Продолжить!</string>
 
 <!--    CalendarScreen String Resources-->
     <string name="CalendarScreen_Header">Календарь</string>
@@ -23,6 +32,7 @@
 <!--    SpheresScreen String Resources-->
     <string name="SpheresScreen_Header">Сферы развития</string>
     <string name="SphereLevel_Text">Уровень</string>
+    <string name="SpheresNone_Text">Сфер пока нет. Добавьте первую!</string>
 
 <!--    SettingsScreen String Resources-->
     <string name="SettingsScreen_Header">Настройки</string>
@@ -39,6 +49,12 @@
     <string name="DifficultyParameter_Header">Сложность:</string>
     <string name="RepeatParameter_Header">Повторять задачу?</string>
     <string name="SaveTask_Text">Сохранить</string>
+    <string name="RepeatTaskEveryday_Text">Каждый день</string>
+    <string name="RepeatTaskByDay_Text">По дням недели</string>
+    <string name="SelectTaskDeadline_Text">Выбрать дедлайн (необязательно)</string>
+    <string name="DatePickerCancel_Text">Отмена</string>
+    <string name="DatePickerConfirm_Text">ОК</string>
+    <string name="TaskTimesPerDay_Header">Сколько раз в день? (цель)</string>
 
 <!--    AddSphereScreen String Resources-->
     <string name="AddSphereScreenTitle">Новая сфера</string>
@@ -48,6 +64,15 @@
     <string name="XPCountStat_Text">Всего XP</string>
     <string name="StreakStat_Text">Серия</string>
     <string name="ActiveDaysStat_Text">Активных дней</string>
+
+<!--    SpheresDetailScreen String Resources-->
+    <string name="TasksAtSphere_Header">Задачи в этой сфере:</string>
+    <string name="NoTasksAtSphere_Text">Нет активных задач для этой сферы.</string>
+    <string name="EditTaskScreen_Header">Редактирование задачи</string>
+
+<!--    CalendarScreen String Resources-->
+    <string name="NoSphereAtTask_Text">Без сферы</string>
+    <string name="CompletedTask_Text">Выполнено</string>
 
 
 </resources>
